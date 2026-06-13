@@ -1,0 +1,1103 @@
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050a18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FF Tournament">
+<title>FF Tournament Arena</title>
+<link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22FF%20Tournament%20Arena%22%2C%22short_name%22%3A%22FFTournament%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23050a18%22%2C%22theme_color%22%3A%22%23050a18%22%7D">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg: #050a18;
+  --surface: #0a1020;
+  --surface2: #0f1830;
+  --border: rgba(255,255,255,0.07);
+  --border-glow: rgba(99,179,237,0.3);
+  --blue: #3b82f6;
+  --blue-light: #60a5fa;
+  --blue-dark: #1d4ed8;
+  --cyan: #06b6d4;
+  --green: #22c55e;
+  --gold: #f59e0b;
+  --red: #ef4444;
+  --text: #f0f4ff;
+  --text-muted: #64748b;
+  --text-dim: #334155;
+  --r: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 0% 0%,rgba(30,80,200,.12) 0,transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(6,182,212,.08) 0,transparent 60%);
+}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:2px}
+
+/* ── PARTICLES BG ── */
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:.6}90%{opacity:.3}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+/* ── LAYOUT ── */
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 0 80px}
+
+/* ── HEADER ── */
+.app-header{
+  background:linear-gradient(180deg,rgba(5,10,24,1) 0%,rgba(5,10,24,0) 100%);
+  padding:20px 20px 14px;
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,.03);
+  backdrop-filter:blur(20px);
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,#1e40af 0%,#3b82f6 50%,#06b6d4 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 20px rgba(59,130,246,.5),0 0 40px rgba(59,130,246,.15);
+  flex-shrink:0;position:relative;overflow:hidden}
+.logo-icon::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:linear-gradient(45deg,transparent,rgba(255,255,255,.1),transparent);
+  animation:shine 3s infinite}
+@keyframes shine{0%{transform:translateX(-100%) rotate(45deg)}100%{transform:translateX(100%) rotate(45deg)}}
+.logo-icon svg{width:22px;height:22px}
+.logo-text{line-height:1}
+.logo-text .t1{font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text);letter-spacing:.5px}
+.logo-text .t2{font-size:.62rem;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+.header-right{display:flex;align-items:center;gap:8px}
+.install-btn{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:var(--blue-light);
+             padding:7px 12px;border-radius:10px;font-size:.72rem;font-weight:700;cursor:pointer;
+             display:flex;align-items:center;gap:5px;transition:all .2s;white-space:nowrap}
+.install-btn:hover{background:rgba(59,130,246,.25)}
+.install-btn svg{width:14px;height:14px}
+
+/* ── AUTH PAGES ── */
+.auth-page{padding:24px 20px;min-height:calc(100vh - 70px);display:flex;flex-direction:column;justify-content:center}
+.auth-logo{text-align:center;margin-bottom:32px}
+.auth-logo .big-logo{width:72px;height:72px;border-radius:22px;margin:0 auto 14px;
+  background:linear-gradient(135deg,#1e40af,#3b82f6,#06b6d4);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 30px rgba(59,130,246,.5),0 0 60px rgba(59,130,246,.2)}
+.auth-logo .big-logo svg{width:36px;height:36px}
+.auth-logo h2{font-family:'Rajdhani',sans-serif;font-size:1.7rem;font-weight:700;letter-spacing:.5px}
+.auth-logo p{color:var(--text-muted);font-size:.8rem;margin-top:4px}
+
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:28px 24px}
+.auth-tabs{display:flex;gap:0;margin-bottom:24px;background:var(--surface2);border-radius:12px;padding:4px}
+.auth-tab{flex:1;padding:9px;border-radius:9px;border:none;background:transparent;color:var(--text-muted);
+          font-size:.83rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.auth-tab.active{background:var(--blue);color:#fff;box-shadow:0 2px 12px rgba(59,130,246,.4)}
+
+/* FORM */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:.72rem;color:var(--text-muted);font-weight:600;
+            text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.form-input{width:100%;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);
+            padding:13px 15px;border-radius:var(--r);font-size:.9rem;outline:none;transition:all .2s;
+            font-family:'Inter',sans-serif;-webkit-appearance:none}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.form-input::placeholder{color:var(--text-dim)}
+.input-icon-wrap{position:relative}
+.input-icon-wrap .form-input{padding-left:42px}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);width:16px;height:16px}
+.toggle-pass{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;
+             color:var(--text-muted);cursor:pointer;padding:4px}
+.toggle-pass svg{width:16px;height:16px}
+
+.btn-primary{width:100%;padding:14px;border-radius:var(--r);font-weight:800;font-size:.92rem;cursor:pointer;
+             border:none;background:linear-gradient(135deg,var(--blue-dark),var(--blue),#38bdf8);
+             color:#fff;letter-spacing:.3px;transition:all .2s;font-family:'Inter',sans-serif;
+             box-shadow:0 4px 20px rgba(59,130,246,.35);position:relative;overflow:hidden;margin-top:4px}
+.btn-primary::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transition:.5s}
+.btn-primary:hover::before{left:100%}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 25px rgba(59,130,246,.45)}
+.btn-primary:active{transform:translateY(0)}
+
+.form-divider{text-align:center;color:var(--text-dim);font-size:.75rem;margin:16px 0;position:relative}
+.form-divider::before,.form-divider::after{content:'';position:absolute;top:50%;width:calc(50% - 24px);height:1px;background:var(--border)}
+.form-divider::before{left:0}.form-divider::after{right:0}
+
+.err-msg{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#fca5a5;
+         border-radius:10px;padding:10px 13px;font-size:.78rem;margin-bottom:12px;display:none}
+.ok-msg{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);color:#86efac;
+        border-radius:10px;padding:10px 13px;font-size:.78rem;margin-bottom:12px;display:none}
+
+/* ── MAIN APP ── */
+.main-app{display:none;padding:0 16px}
+
+/* USER CHIP */
+.user-chip{display:flex;align-items:center;gap:10px;background:var(--surface);
+           border:1px solid var(--border);border-radius:var(--r-lg);padding:10px 14px;margin:12px 0 16px}
+.user-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+             font-weight:900;font-size:.9rem;flex-shrink:0;color:#fff}
+.user-info{flex:1}
+.user-info .u-name{font-weight:700;font-size:.9rem}
+.user-info .u-uid{font-size:.68rem;color:var(--text-muted);margin-top:1px}
+.user-actions{display:flex;gap:6px}
+.chip-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);
+          padding:5px 10px;border-radius:8px;font-size:.7rem;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.chip-btn:hover{border-color:rgba(255,255,255,.15);color:var(--text)}
+.chip-btn.danger{color:#f87171;border-color:rgba(239,68,68,.2)}
+.chip-btn.danger:hover{background:rgba(239,68,68,.08)}
+
+/* TABS */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+            background:rgba(5,10,24,.95);border-top:1px solid var(--border);
+            padding:8px 16px 16px;backdrop-filter:blur(20px);z-index:100;
+            display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;
+          border-radius:12px;cursor:pointer;transition:all .2s;border:none;background:transparent;color:var(--text-muted)}
+.nav-item svg{width:20px;height:20px}
+.nav-item span{font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.nav-item.active{color:var(--blue-light);background:rgba(59,130,246,.1)}
+.nav-item.active svg{filter:drop-shadow(0 0 6px rgba(59,130,246,.6))}
+
+/* PAGE CONTENT */
+.page{display:none}.page.active{display:block}
+
+/* SCHEDULE */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-label{font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
+.today-badge{font-size:.65rem;color:var(--cyan);background:rgba(6,182,212,.1);
+             border:1px solid rgba(6,182,212,.2);padding:3px 10px;border-radius:999px;font-weight:600}
+
+.match-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+            padding:16px;margin-bottom:10px;transition:all .3s;position:relative;overflow:hidden}
+.match-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--text-dim);border-radius:3px 0 0 3px;transition:.3s}
+.match-card.state-wait::before{background:var(--gold)}
+.match-card.state-soon::before{background:var(--blue);box-shadow:0 0 8px var(--blue)}
+.match-card.state-live::before{background:var(--green);box-shadow:0 0 10px var(--green);animation:glow-bar 1.5s infinite}
+.match-card.state-done{opacity:.4}
+@keyframes glow-bar{0%,100%{box-shadow:0 0 6px var(--green)}50%{box-shadow:0 0 14px var(--green)}}
+.match-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.match-name{font-weight:800;font-size:.95rem;font-family:'Rajdhani',sans-serif;letter-spacing:.3px}
+.match-time{font-size:.72rem;color:var(--text-muted);margin-top:2px;display:flex;align-items:center;gap:4px}
+.match-badge{font-size:.65rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.badge-wait{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.badge-soon{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.2)}
+.badge-live{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.25)}
+.badge-done{background:rgba(100,116,139,.08);color:var(--text-dim)}
+.match-meta{display:flex;align-items:center;gap:12px}
+.match-players{font-size:.7rem;color:var(--text-muted);display:flex;align-items:center;gap:4px}
+
+/* COUNTDOWN */
+.cd-card{background:linear-gradient(135deg,#060e1e,#0a1628);border:1px solid rgba(59,130,246,.2);
+         border-radius:var(--r-lg);padding:18px;margin-bottom:10px;text-align:center}
+.cd-title{font-size:.68rem;color:var(--blue-light);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;font-weight:600}
+.cd-digits{display:flex;justify-content:center;gap:8px}
+.cd-unit{flex:1;max-width:80px;background:var(--surface2);border:1px solid rgba(59,130,246,.15);
+         border-radius:12px;padding:12px 8px}
+.cd-num{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:700;color:var(--blue-light);line-height:1;
+        transition:all .3s}
+.cd-lbl{font-size:.58rem;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+
+/* REVEAL */
+.reveal-card{background:linear-gradient(135deg,#03091a,#060f22);
+             border:1.5px solid rgba(59,130,246,.4);border-radius:var(--r-xl);padding:24px;
+             margin-bottom:10px;display:none;text-align:center;
+             box-shadow:0 0 40px rgba(59,130,246,.12)}
+.reveal-card.show{display:block}
+.reveal-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(34,197,94,.1);
+            border:1px solid rgba(34,197,94,.25);border-radius:999px;padding:4px 12px;
+            color:#4ade80;font-size:.7rem;font-weight:700;margin-bottom:12px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.reveal-match{font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:18px;color:var(--text)}
+.cred-block{background:var(--surface2);border:1px solid rgba(59,130,246,.15);border-radius:var(--r);padding:14px 18px;margin-bottom:8px}
+.cred-label{font-size:.62rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:5px;font-weight:600}
+.cred-value{font-family:'Rajdhani',sans-serif;font-size:2.2rem;font-weight:700;color:var(--blue-light);letter-spacing:4px;word-break:break-all}
+.copy-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);
+          color:var(--blue-light);padding:4px 10px;border-radius:7px;font-size:.65rem;font-weight:700;
+          cursor:pointer;margin-top:6px;transition:all .2s;border-style:solid}
+.copy-btn:hover{background:rgba(59,130,246,.2)}
+
+/* PLAYERS PAGE */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.stat-num{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:var(--blue-light)}
+.stat-lbl{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+.player-card{display:flex;align-items:center;gap:11px;background:var(--surface);
+             border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;
+             transition:all .2s}
+.player-card:hover{border-color:rgba(255,255,255,.12)}
+.p-rank{width:28px;text-align:center;font-family:'Rajdhani',sans-serif;font-size:.85rem;
+        font-weight:700;color:var(--text-muted);flex-shrink:0}
+.p-rank.gold{color:var(--gold)}
+.p-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+          font-weight:900;font-size:.88rem;color:#fff;flex-shrink:0}
+.p-info{flex:1;min-width:0}
+.p-name{font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-uid{font-size:.67rem;color:var(--text-muted);margin-top:1px}
+.p-slot-tag{font-size:.64rem;color:var(--cyan);background:rgba(6,182,212,.1);
+            border:1px solid rgba(6,182,212,.15);padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap;flex-shrink:0}
+
+/* ADMIN */
+.admin-section{margin-bottom:20px}
+.admin-section-title{font-size:.7rem;color:var(--red);text-transform:uppercase;letter-spacing:2px;
+                     font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.sed{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-lg);
+     padding:16px;margin-bottom:10px;position:relative}
+.sed-num{font-family:'Rajdhani',sans-serif;font-size:.78rem;font-weight:700;color:var(--blue-light);
+         text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rm-btn{position:absolute;top:12px;right:12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.15);
+        color:#f87171;font-size:.7rem;cursor:pointer;padding:4px 9px;border-radius:7px;transition:all .2s}
+.rm-btn:hover{background:rgba(239,68,68,.2)}
+.add-match-btn{width:100%;background:rgba(59,130,246,.06);border:1.5px dashed rgba(59,130,246,.2);
+               color:var(--blue-light);border-radius:var(--r);padding:12px;font-size:.82rem;
+               font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;margin-bottom:14px}
+.add-match-btn:hover{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.4)}
+.btn-danger{width:100%;padding:12px;border-radius:var(--r);font-weight:700;font-size:.82rem;cursor:pointer;
+            border:1px solid rgba(239,68,68,.2);background:rgba(239,68,68,.08);color:#f87171;
+            font-family:'Inter',sans-serif;transition:all .2s;margin-top:6px}
+.btn-danger:hover{background:rgba(239,68,68,.15)}
+.btn-secondary{width:100%;padding:12px;border-radius:var(--r);font-weight:700;font-size:.82rem;cursor:pointer;
+               border:1px solid var(--border);background:var(--surface2);color:var(--text-muted);
+               font-family:'Inter',sans-serif;transition:all .2s;margin-top:6px}
+.btn-secondary:hover{color:var(--text);border-color:rgba(255,255,255,.15)}
+.save-btn{width:100%;padding:14px;border-radius:var(--r);font-weight:800;font-size:.9rem;cursor:pointer;
+          border:none;background:linear-gradient(135deg,#15803d,var(--green));color:#fff;
+          font-family:'Inter',sans-serif;transition:all .2s;
+          box-shadow:0 4px 18px rgba(34,197,94,.3);letter-spacing:.3px}
+.save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(34,197,94,.4)}
+
+.adm-player-row{display:flex;align-items:center;gap:10px;padding:10px 12px;
+                background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:6px}
+
+/* DOWNLOAD SECTION */
+.dl-card{background:linear-gradient(135deg,var(--surface),#0a1628);border:1px solid rgba(59,130,246,.2);
+         border-radius:var(--r-xl);padding:22px;text-align:center;margin-bottom:10px}
+.dl-icon{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,var(--blue-dark),var(--blue));
+         display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+         box-shadow:0 0 24px rgba(59,130,246,.4)}
+.dl-icon svg{width:28px;height:28px}
+.dl-title{font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:4px}
+.dl-desc{font-size:.78rem;color:var(--text-muted);margin-bottom:18px;line-height:1.6}
+.dl-steps{text-align:left;background:var(--surface2);border-radius:var(--r);padding:14px;margin-bottom:16px}
+.dl-step{display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);font-size:.78rem;color:var(--text-muted);line-height:1.5}
+.dl-step:last-child{border:none;padding-bottom:0}
+.dl-step-num{width:20px;height:20px;border-radius:50%;background:rgba(59,130,246,.15);color:var(--blue-light);
+             display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;flex-shrink:0;margin-top:1px}
+.btn-download{width:100%;padding:14px;border-radius:var(--r);font-weight:800;font-size:.9rem;cursor:pointer;
+              border:none;background:linear-gradient(135deg,#7c3aed,#8b5cf6,#a78bfa);color:#fff;
+              font-family:'Inter',sans-serif;transition:all .2s;
+              box-shadow:0 4px 18px rgba(139,92,246,.3);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-download:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(139,92,246,.45)}
+.btn-download svg{width:18px;height:18px}
+
+/* TOAST */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);
+       background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+       padding:10px 18px;font-size:.82rem;font-weight:600;z-index:9999;transition:all .4s;white-space:nowrap;
+       box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:rgba(34,197,94,.3);color:#4ade80}
+.toast.error{border-color:rgba(239,68,68,.3);color:#f87171}
+.toast.info{border-color:rgba(59,130,246,.3);color:var(--blue-light)}
+
+/* MISC */
+.empty-state{text-align:center;padding:32px 16px;color:var(--text-dim);font-size:.82rem}
+.empty-state svg{width:40px;height:40px;margin:0 auto 10px;display:block;opacity:.3}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.page-pad{padding-top:12px}
+
+/* PROFILE PAGE */
+.profile-hero{background:linear-gradient(135deg,#060e22,#0a1628);border:1px solid var(--border);
+              border-radius:var(--r-xl);padding:24px;text-align:center;margin-bottom:12px}
+.profile-avatar-big{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+                    font-weight:900;font-size:1.6rem;color:#fff;margin:0 auto 12px;
+                    box-shadow:0 0 24px rgba(59,130,246,.4)}
+.profile-name-big{font-family:'Rajdhani',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:2px}
+.profile-uid-big{font-size:.75rem;color:var(--text-muted)}
+.profile-stats{display:flex;justify-content:center;gap:24px;margin-top:16px}
+.ps-item{text-align:center}
+.ps-num{font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:700;color:var(--blue-light)}
+.ps-lbl{font-size:.62rem;color:var(--text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+
+</style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div id="particles"><div class="particle" style="width: 5.52583px; height: 5.52583px; left: 46.9151%; background: rgba(139, 92, 246, 0.3); animation-duration: 10.0204s; animation-delay: 3.40985s;"></div><div class="particle" style="width: 3.91076px; height: 3.91076px; left: 82.0557%; background: rgba(6, 182, 212, 0.4); animation-duration: 10.1397s; animation-delay: 5.72275s;"></div><div class="particle" style="width: 4.53562px; height: 4.53562px; left: 15.0645%; background: rgba(99, 102, 241, 0.4); animation-duration: 12.3058s; animation-delay: 4.40248s;"></div><div class="particle" style="width: 5.55295px; height: 5.55295px; left: 0.419458%; background: rgba(139, 92, 246, 0.3); animation-duration: 15.0849s; animation-delay: 3.51798s;"></div><div class="particle" style="width: 3.54737px; height: 3.54737px; left: 51.8535%; background: rgba(139, 92, 246, 0.3); animation-duration: 15.3746s; animation-delay: 9.34988s;"></div><div class="particle" style="width: 5.53428px; height: 5.53428px; left: 57.9732%; background: rgba(6, 182, 212, 0.4); animation-duration: 23.0326s; animation-delay: 8.19792s;"></div><div class="particle" style="width: 2.62549px; height: 2.62549px; left: 68.8793%; background: rgba(6, 182, 212, 0.4); animation-duration: 18.1597s; animation-delay: 0.233379s;"></div><div class="particle" style="width: 5.31999px; height: 5.31999px; left: 6.99495%; background: rgba(139, 92, 246, 0.3); animation-duration: 12.7523s; animation-delay: 0.346138s;"></div><div class="particle" style="width: 4.24557px; height: 4.24557px; left: 95.8228%; background: rgba(59, 130, 246, 0.5); animation-duration: 17.9514s; animation-delay: 6.97757s;"></div><div class="particle" style="width: 4.93021px; height: 4.93021px; left: 8.84728%; background: rgba(139, 92, 246, 0.3); animation-duration: 11.315s; animation-delay: 2.60281s;"></div><div class="particle" style="width: 5.20793px; height: 5.20793px; left: 31.1852%; background: rgba(6, 182, 212, 0.4); animation-duration: 19.14s; animation-delay: 8.07035s;"></div><div class="particle" style="width: 4.99578px; height: 4.99578px; left: 28.6289%; background: rgba(59, 130, 246, 0.5); animation-duration: 17.1616s; animation-delay: 7.16995s;"></div><div class="particle" style="width: 5.43593px; height: 5.43593px; left: 14.5402%; background: rgba(6, 182, 212, 0.4); animation-duration: 12.4476s; animation-delay: 6.82978s;"></div><div class="particle" style="width: 3.49156px; height: 3.49156px; left: 18.5389%; background: rgba(6, 182, 212, 0.4); animation-duration: 13.3976s; animation-delay: 6.27746s;"></div><div class="particle" style="width: 5.99461px; height: 5.99461px; left: 91.4895%; background: rgba(99, 102, 241, 0.4); animation-duration: 18.6876s; animation-delay: 4.95059s;"></div><div class="particle" style="width: 3.65823px; height: 3.65823px; left: 36.834%; background: rgba(59, 130, 246, 0.5); animation-duration: 23.2474s; animation-delay: 6.18139s;"></div><div class="particle" style="width: 3.97551px; height: 3.97551px; left: 18.5718%; background: rgba(139, 92, 246, 0.3); animation-duration: 23.4097s; animation-delay: 9.17343s;"></div><div class="particle" style="width: 2.56688px; height: 2.56688px; left: 89.4687%; background: rgba(6, 182, 212, 0.4); animation-duration: 24.5317s; animation-delay: 5.18725s;"></div></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Account তৈরি হয়েছে! 🎉</div>
+
+<!-- ═══════════════════════════════════════
+     AUTH SCREEN
+════════════════════════════════════════ -->
+<div id="authScreen" style="display: none;">
+  <div class="auth-page">
+    <div class="auth-logo">
+      <div class="big-logo">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="18,4 32,12 32,24 18,32 4,24 4,12" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"></polygon>
+          <path d="M13 15 L18 10 L23 15 L21 15 L21 24 L15 24 L15 15 Z" fill="white"></path>
+          <circle cx="18" cy="20" r="2.5" fill="rgba(6,182,212,0.9)"></circle>
+        </svg>
+      </div>
+      <h2>FF Tournament</h2>
+      <p>Free Fire Custom Arena</p>
+    </div>
+
+    <div class="auth-card" style="translate: none; rotate: none; scale: none; opacity: 1; transform: translate(0px, 0px);">
+      <div class="auth-tabs">
+        <button class="auth-tab" onclick="switchAuthTab('login')" id="tabLogin">Login</button>
+        <button class="auth-tab active" onclick="switchAuthTab('register')" id="tabRegister">Register</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="formLogin" style="display: none;">
+        <div id="loginErr" class="err-msg" style="display: none;"></div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <div class="input-icon-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.95 13 19.79 19.79 0 01.88 4.36 2 2 0 012.86 2.18h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L7.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"></path></svg>
+            <input class="form-input" type="tel" id="loginPhone" placeholder="01XXXXXXXXX" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-icon-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg>
+            <input class="form-input" type="password" id="loginPass" placeholder="Password দিন">
+            <button class="toggle-pass" onclick="togglePass('loginPass',this)" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Login করুন</button>
+        <div class="form-divider">অথবা</div>
+        <p style="text-align:center;font-size:.78rem;color:var(--text-muted)">Account নেই? <button onclick="switchAuthTab('register')" style="background:none;border:none;color:var(--blue-light);cursor:pointer;font-size:.78rem;font-weight:600">Register করুন</button></p>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="formRegister" style="display: block;">
+        <div id="regErr" class="err-msg" style="display: none;"></div>
+        <div class="form-group">
+          <label class="form-label">আপনার নাম</label>
+          <div class="input-icon-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <input class="form-input" type="text" id="regName" placeholder="আপনার নাম লিখুন" maxlength="20">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">FF UID</label>
+          <div class="input-icon-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"></path></svg>
+            <input class="form-input" type="text" id="regUID" placeholder="আপনার Free Fire UID" inputmode="numeric" maxlength="15">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <div class="input-icon-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.95 13 19.79 19.79 0 01.88 4.36 2 2 0 012.86 2.18h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L7.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"></path></svg>
+            <input class="form-input" type="tel" id="regPhone" placeholder="01XXXXXXXXX" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password তৈরি করুন</label>
+          <div class="input-icon-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg>
+            <input class="form-input" type="password" id="regPass" placeholder="কমপক্ষে ৬ অক্ষর">
+            <button class="toggle-pass" onclick="togglePass('regPass',this)" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="doRegister()">Account তৈরি করুন</button>
+        <div class="form-divider">অথবা</div>
+        <p style="text-align:center;font-size:.78rem;color:var(--text-muted)">আগেই আছে? <button onclick="switchAuthTab('login')" style="background:none;border:none;color:var(--blue-light);cursor:pointer;font-size:.78rem;font-weight:600">Login করুন</button></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MAIN APP
+════════════════════════════════════════ -->
+<div id="mainApp" style="display: block; opacity: 1;">
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="18,4 32,12 32,24 18,32 4,24 4,12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"></polygon>
+          <path d="M13 15 L18 10 L23 15 L21 15 L21 23 L15 23 L15 15 Z" fill="white"></path>
+          <circle cx="18" cy="19" r="2.5" fill="rgba(6,182,212,1)"></circle>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <div class="t1">FF Tournament</div>
+        <div class="t2">Live Arena</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="install-btn" onclick="showPage('download')" id="installBtnHead">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Download
+      </button>
+    </div>
+  </div>
+
+  <!-- App content -->
+  <div class="main-app" id="mainContent" style="display: block;">
+
+    <!-- User chip -->
+    <div class="user-chip" id="userChip">
+      <div class="user-avatar" id="ucAvatar" style="background: linear-gradient(135deg, rgb(29, 78, 216), rgb(124, 58, 237));">N</div>
+      <div class="user-info">
+        <div class="u-name" id="ucName">nabil</div>
+        <div class="u-uid" id="ucUid">UID: 45646554</div>
+      </div>
+      <div class="user-actions">
+        <button class="chip-btn" onclick="showPage('profile')">Profile</button>
+        <button class="chip-btn danger" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div class="page page-pad" id="pageHome">
+      <div class="section-head">
+        <span class="section-label">আজকের Matches</span>
+        <span class="today-badge" id="todayDate">১৩ জুন</span>
+      </div>
+      <div id="matchList"><div class="match-card state-wait">
+      <div class="match-top">
+        <div><div class="match-name">Match 1</div><div class="match-time"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> 18:00</div></div>
+        <span class="match-badge badge-wait">⏳ অপেক্ষা</span>
+      </div>
+      <div class="match-meta"><div class="match-players"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>0 জন registered</div></div>
+    </div></div>
+      <div class="cd-card" id="cdCard" style="display: block;">
+        <div class="cd-title" id="cdTitle">"Match 1" শুরু হবে</div>
+        <div class="cd-digits">
+          <div class="cd-unit"><div class="cd-num" id="cdH">04</div><div class="cd-lbl">ঘন্টা</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cdM">57</div><div class="cd-lbl">মিনিট</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cdS">42</div><div class="cd-lbl">সেকেন্ড</div></div>
+        </div>
+      </div>
+      <div class="reveal-card" id="revCard">
+        <div class="reveal-tag"><span class="live-dot"></span> Room Live এখন!</div>
+        <div class="reveal-match" id="revMatch">---</div>
+        <div class="cred-block">
+          <div class="cred-label">Room ID</div>
+          <div class="cred-value" id="revId">---</div>
+          <button class="copy-btn" onclick="copyText(document.getElementById('revId').innerText,'Room ID')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> Copy
+          </button>
+        </div>
+        <div class="cred-block" style="margin-bottom:0">
+          <div class="cred-label">Password</div>
+          <div class="cred-value" id="revPass">---</div>
+          <button class="copy-btn" onclick="copyText(document.getElementById('revPass').innerText,'Password')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> Copy
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAYERS PAGE -->
+    <div class="page page-pad" id="pagePlayers">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num" id="totalPlayers">0</div><div class="stat-lbl">Total Players</div></div>
+        <div class="stat-box"><div class="stat-num" id="totalMatches">0</div><div class="stat-lbl">Matches Today</div></div>
+      </div>
+      <div class="section-label" style="margin-bottom:10px">Registered Players</div>
+      <div id="playerListDiv"></div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page page-pad" id="pageProfile">
+      <div class="profile-hero" id="profileHero">
+        <div class="profile-avatar-big" id="profAvatarBig" style="background: linear-gradient(135deg, rgb(29, 78, 216), rgb(124, 58, 237));">N</div>
+        <div class="profile-name-big" id="profNameBig">nabil</div>
+        <div class="profile-uid-big" id="profUidBig">UID: 45646554</div>
+        <div class="profile-stats">
+          <div class="ps-item"><div class="ps-num" id="profPhone">02192787612</div><div class="ps-lbl">Phone</div></div>
+          <div class="ps-item"><div class="ps-num" id="profJoined">১৩/৬/২০২৬</div><div class="ps-lbl">Joined</div></div>
+        </div>
+      </div>
+      <div class="section-label" style="margin-bottom:10px">Match Registration</div>
+      <div id="joinMatchSection">
+        <div id="myMatchInfo">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:16px">
+        <select class="form-input" id="joinMatchSel" style="margin-bottom:10px"><option value="">Match বেছে নিন</option><option value="Match 1">Match 1 (18:00)</option></select>
+        <button class="btn-primary" onclick="joinMatch()">🎮 Match এ Join করুন</button>
+      </div></div>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn-danger" onclick="doLogout()">Logout করুন</button>
+      </div>
+    </div>
+
+    <!-- DOWNLOAD PAGE -->
+    <div class="page page-pad active" id="pageDownload">
+      <div class="dl-card">
+        <div class="dl-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        </div>
+        <div class="dl-title">App হিসেবে Install করুন</div>
+        <div class="dl-desc">এই Tournament App আপনার ফোনে বা PC তে App হিসেবে install করুন। Internet ছাড়াও কাজ করবে!</div>
+        <div class="dl-steps">
+          <div class="dl-step"><div class="dl-step-num">1</div><div>Browser এ এই পেজ খুলুন (Chrome বা Safari)</div></div>
+          <div class="dl-step"><div class="dl-step-num">2</div><div>Android: ⋮ menu → "Add to Home screen" চাপুন</div></div>
+          <div class="dl-step"><div class="dl-step-num">3</div><div>iPhone: Share button → "Add to Home Screen" চাপুন</div></div>
+          <div class="dl-step"><div class="dl-step-num">4</div><div>Install চাপুন — Home Screen এ App দেখাবে!</div></div>
+        </div>
+        <button class="btn-download" onclick="triggerInstall()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Download / Install App
+        </button>
+      </div>
+
+      <div class="dl-card" style="margin-top:10px">
+        <div class="dl-icon" style="background:linear-gradient(135deg,#15803d,#22c55e)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        </div>
+        <div class="dl-title">HTML File Download</div>
+        <div class="dl-desc">পুরো app টি একটি .html file হিসেবে download করুন এবং যেকোনো জায়গা থেকে চালান।</div>
+        <button class="btn-download" style="background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:0 4px 18px rgba(34,197,94,.3)" onclick="downloadHTML()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          HTML File Download করুন
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN PAGE -->
+    <div class="page page-pad" id="pageAdmin">
+      <div id="adminLoginSection">
+        <div id="adminErrMsg" class="err-msg"></div>
+        <div class="form-group">
+          <label class="form-label">Admin Password</label>
+          <div class="input-icon-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg>
+            <input class="form-input" type="password" id="adminPassInput" placeholder="Admin Password">
+          </div>
+        </div>
+        <button class="btn-primary" onclick="adminLogin()">Admin Login</button>
+      </div>
+
+      <div id="adminDashboard" style="display:none">
+        <div class="admin-section">
+          <div class="admin-section-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            Match Schedule
+          </div>
+          <div id="schedEditor"></div>
+          <button class="add-match-btn" onclick="addMatchEditor()">+ নতুন Match যোগ করুন</button>
+          <button class="save-btn" onclick="saveSchedule()">💾 Schedule Save করুন</button>
+          <div id="saveFeedback" class="ok-msg" style="margin-top:10px"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="admin-section">
+          <div class="admin-section-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 00-3-3.87"></path><path d="M16 3.13a4 4 0 010 7.75"></path></svg>
+            Registered Players
+          </div>
+          <div id="adminPlayerListDiv"></div>
+          <button class="btn-danger" onclick="clearAllPlayers()">🗑️ সব Players মুছুন</button>
+        </div>
+
+        <div class="divider"></div>
+        <button class="btn-secondary" onclick="clearSchedule()">❌ সব Schedule মুছুন</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item" onclick="showPage('home')" id="navHome">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" onclick="showPage('players')" id="navPlayers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 00-3-3.87"></path><path d="M16 3.13a4 4 0 010 7.75"></path></svg>
+      <span>Players</span>
+    </button>
+    <button class="nav-item" onclick="showPage('profile')" id="navProfile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span>Profile</span>
+    </button>
+    <button class="nav-item" onclick="showPage('admin')" id="navAdmin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"></path></svg>
+      <span>Admin</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════
+const ADMIN_PASS   = "5566";
+const LS = {
+  USERS:    "fft_users_v1",
+  SESSION:  "fft_session_v1",
+  SCHEDULE: "fft_sched_v1",
+  PLAYERS:  "fft_players_v1",
+  ADMIN:    "fft_admin_v1"
+};
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let currentUser = null;
+let schedule    = [];
+let players     = {};
+let deferredInstall = null;
+
+// ════════════════════════════════════════════
+// LOCAL STORAGE HELPERS
+// ════════════════════════════════════════════
+function lsGet(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+
+// Shared storage for schedule & players (uses window.storage if available, else localStorage)
+async function sharedGet(k){
+  try{const r=await window.storage.get(k,true);return r?JSON.parse(r.value):null}catch(e){return lsGet(k)}
+}
+async function sharedSet(k,v){
+  try{await window.storage.set(k,JSON.stringify(v),true)}catch(e){}
+  lsSet(k,v); // always also save locally as fallback
+}
+async function sharedDel(k){
+  try{await window.storage.delete(k,true)}catch(e){}
+  lsDel(k);
+}
+
+// ════════════════════════════════════════════
+// PARTICLES
+// ════════════════════════════════════════════
+(function(){
+  const c=document.getElementById("particles");
+  const colors=["rgba(59,130,246,.5)","rgba(6,182,212,.4)","rgba(99,102,241,.4)","rgba(139,92,246,.3)"];
+  for(let i=0;i<18;i++){
+    const d=document.createElement("div"); d.className="particle";
+    const s=Math.random()*4+2;
+    d.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s`;
+    c.appendChild(d);
+  }
+})();
+
+// ════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════
+let toastTimer;
+function toast(msg,type="info"){
+  const t=document.getElementById("toast");
+  t.innerText=msg; t.className=`toast show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.className="toast",2800);
+}
+
+// ════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════
+function switchAuthTab(t){
+  document.getElementById("formLogin").style.display    = t==="login"    ? "block":"none";
+  document.getElementById("formRegister").style.display = t==="register" ? "block":"none";
+  document.getElementById("tabLogin").classList.toggle("active",t==="login");
+  document.getElementById("tabRegister").classList.toggle("active",t==="register");
+  document.getElementById("loginErr").style.display="none";
+  document.getElementById("regErr").style.display="none";
+}
+
+function showErr(id,msg){const e=document.getElementById(id);e.innerText=msg;e.style.display="block";gsap.from("#"+id,{y:-6,opacity:0,duration:.3})}
+
+function doRegister(){
+  const name=document.getElementById("regName").value.trim();
+  const uid =document.getElementById("regUID").value.trim();
+  const phone=document.getElementById("regPhone").value.trim();
+  const pass=document.getElementById("regPass").value;
+  if(!name){showErr("regErr","নাম দিন!");return}
+  if(!uid||!/^\d+$/.test(uid)){showErr("regErr","সঠিক FF UID দিন!");return}
+  if(!phone||phone.length<11){showErr("regErr","সঠিক Phone Number দিন!");return}
+  if(pass.length<6){showErr("regErr","Password কমপক্ষে ৬ অক্ষর হতে হবে!");return}
+  const users=lsGet(LS.USERS)||{};
+  if(users[phone]){showErr("regErr","এই number দিয়ে আগেই account আছে!");return}
+  const user={name,uid,phone,pass,ts:Date.now()};
+  users[phone]=user;
+  lsSet(LS.USERS,users);
+  lsSet(LS.SESSION,{phone,name,uid});
+  currentUser={phone,name,uid};
+  toast("Account তৈরি হয়েছে! 🎉","success");
+  showMainApp();
+}
+
+function doLogin(){
+  const phone=document.getElementById("loginPhone").value.trim();
+  const pass=document.getElementById("loginPass").value;
+  if(!phone){showErr("loginErr","Phone number দিন!");return}
+  if(!pass){showErr("loginErr","Password দিন!");return}
+  const users=lsGet(LS.USERS)||{};
+  const u=users[phone];
+  if(!u){showErr("loginErr","এই number দিয়ে কোনো account নেই!");return}
+  if(u.pass!==pass){showErr("loginErr","Password ভুল!");return}
+  lsSet(LS.SESSION,{phone,name:u.name,uid:u.uid});
+  currentUser={phone,name:u.name,uid:u.uid};
+  toast("Welcome back, "+u.name+"! 👋","success");
+  showMainApp();
+}
+
+function doLogout(){
+  lsDel(LS.SESSION);
+  currentUser=null;
+  document.getElementById("mainApp").style.display="none";
+  document.getElementById("authScreen").style.display="block";
+  gsap.from("#authScreen",{opacity:0,duration:.4});
+}
+
+function togglePass(id,btn){
+  const inp=document.getElementById(id);
+  inp.type=inp.type==="password"?"text":"password";
+}
+
+// ════════════════════════════════════════════
+// SHOW MAIN APP
+// ════════════════════════════════════════════
+function showMainApp(){
+  document.getElementById("authScreen").style.display="none";
+  document.getElementById("mainApp").style.display="block";
+  document.getElementById("mainContent").style.display="block";
+  gsap.from("#mainApp",{opacity:0,duration:.5});
+  updateUserChip();
+  updateProfilePage();
+  document.getElementById("todayDate").innerText=new Date().toLocaleDateString("bn-BD",{day:"numeric",month:"long"});
+  showPage("home");
+}
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+const pages=["home","players","profile","download","admin"];
+const navMap={home:"navHome",players:"navPlayers",profile:"navProfile",admin:"navAdmin"};
+function showPage(p){
+  pages.forEach(id=>{
+    const el=document.getElementById("page"+id.charAt(0).toUpperCase()+id.slice(1));
+    if(el) el.classList.toggle("active",id===p);
+  });
+  Object.entries(navMap).forEach(([id,navId])=>{
+    const el=document.getElementById(navId);
+    if(el) el.classList.toggle("active",id===p);
+  });
+  if(p==="players") renderPlayerList();
+  if(p==="profile") updateProfilePage();
+  if(p==="admin"){
+    renderAdminPlayerList();
+    if(lsGet(LS.ADMIN)==="ok"){ document.getElementById("adminLoginSection").style.display="none"; document.getElementById("adminDashboard").style.display="block"; buildScheduleEditor(); }
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// ════════════════════════════════════════════
+// USER CHIP & PROFILE
+// ════════════════════════════════════════════
+const AVATAR_COLORS=["linear-gradient(135deg,#1d4ed8,#7c3aed)","linear-gradient(135deg,#15803d,#06b6d4)","linear-gradient(135deg,#c2410c,#dc2626)","linear-gradient(135deg,#7c3aed,#ec4899)","linear-gradient(135deg,#0369a1,#0891b2)"];
+function avatarColor(name){return AVATAR_COLORS[name.charCodeAt(0)%AVATAR_COLORS.length]}
+
+function updateUserChip(){
+  if(!currentUser) return;
+  const av=document.getElementById("ucAvatar");
+  av.innerText=currentUser.name.charAt(0).toUpperCase();
+  av.style.background=avatarColor(currentUser.name);
+  document.getElementById("ucName").innerText=currentUser.name;
+  document.getElementById("ucUid").innerText="UID: "+currentUser.uid;
+}
+
+function updateProfilePage(){
+  if(!currentUser) return;
+  const av=document.getElementById("profAvatarBig");
+  av.innerText=currentUser.name.charAt(0).toUpperCase();
+  av.style.background=avatarColor(currentUser.name);
+  document.getElementById("profNameBig").innerText=currentUser.name;
+  document.getElementById("profUidBig").innerText="UID: "+currentUser.uid;
+  const users=lsGet(LS.USERS)||{};
+  const u=users[currentUser.phone]||{};
+  document.getElementById("profPhone").innerText=currentUser.phone||"---";
+  document.getElementById("profJoined").innerText=u.ts?new Date(u.ts).toLocaleDateString("bn-BD"):"---";
+  renderMyMatchInfo();
+}
+
+function renderMyMatchInfo(){
+  const div=document.getElementById("myMatchInfo");
+  const myReg=players[currentUser?.uid];
+  if(myReg){
+    div.innerHTML=`
+      <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:16px;padding:16px">
+        <div style="font-size:.7rem;color:#4ade80;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">✅ Registered</div>
+        <div style="font-weight:700;font-size:.95rem">${myReg.slot}</div>
+        <div style="font-size:.72rem;color:var(--text-muted);margin-top:3px">Match টি সময়মতো শুরু হবে</div>
+        <button style="margin-top:12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#f87171;padding:8px 16px;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer" onclick="leaveMatch()">Match ছেড়ে দিন</button>
+      </div>`;
+  } else {
+    const sel=schedule.map((s,i)=>`<option value="${s.name}">${s.name} (${s.time})</option>`).join("");
+    div.innerHTML=sel?`
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:16px">
+        <select class="form-input" id="joinMatchSel" style="margin-bottom:10px"><option value="">Match বেছে নিন</option>${sel}</select>
+        <button class="btn-primary" onclick="joinMatch()">🎮 Match এ Join করুন</button>
+      </div>`
+    :`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>কোনো Match schedule নেই</div>`;
+  }
+}
+
+async function joinMatch(){
+  const slot=document.getElementById("joinMatchSel").value;
+  if(!slot){toast("Match বেছে নিন!","error");return}
+  if(players[currentUser.uid]){toast("আপনি ইতিমধ্যে registered!","error");return}
+  players[currentUser.uid]={name:currentUser.name,uid:currentUser.uid,slot,ts:Date.now()};
+  await sharedSet(LS.PLAYERS,players);
+  toast("Match এ Join হয়েছেন! 🎉","success");
+  renderMyMatchInfo();
+  renderPlayerList();
+}
+async function leaveMatch(){
+  delete players[currentUser.uid];
+  await sharedSet(LS.PLAYERS,players);
+  toast("Match ছেড়ে দিয়েছেন","info");
+  renderMyMatchInfo();
+  renderPlayerList();
+}
+
+// ════════════════════════════════════════════
+// SCHEDULE / TICK
+// ════════════════════════════════════════════
+function pad(n){return String(n).padStart(2,"0")}
+function parseTime(t){const[h,m]=t.split(":").map(Number);const d=new Date();d.setHours(h,m,0,0);return d}
+
+function tick(){
+  const now=new Date();
+  let next=null, active=null;
+  schedule.forEach(s=>{
+    const t=parseTime(s.time), diff=t-now;
+    if(diff<=0&&diff>-7200000) active=s;
+    else if(diff>0&&(!next||t<parseTime(next.time))) next=s;
+  });
+
+  // Countdown
+  const cd=document.getElementById("cdCard");
+  if(next&&!active){
+    cd.style.display="block";
+    const diff=parseTime(next.time)-now;
+    document.getElementById("cdH").innerText=pad(Math.floor(diff/3600000));
+    document.getElementById("cdM").innerText=pad(Math.floor((diff%3600000)/60000));
+    document.getElementById("cdS").innerText=pad(Math.floor((diff%60000)/1000));
+    document.getElementById("cdTitle").innerText=`"${next.name}" শুরু হবে`;
+  } else cd.style.display="none";
+
+  // Reveal
+  const rv=document.getElementById("revCard");
+  if(active){
+    document.getElementById("revMatch").innerText=active.name;
+    document.getElementById("revId").innerText=active.id||"---";
+    document.getElementById("revPass").innerText=active.pass||"---";
+    if(!rv.classList.contains("show")){
+      rv.classList.add("show");
+      gsap.from("#revCard",{y:16,opacity:0,duration:.5,ease:"power2.out"});
+      gsap.from(".cred-value",{scale:.8,opacity:0,stagger:.15,duration:.4,ease:"back.out(1.5)"});
+    }
+  } else rv.classList.remove("show");
+
+  renderMatchList(now);
+}
+
+function renderMatchList(now){
+  const div=document.getElementById("matchList");
+  if(!schedule.length){
+    div.innerHTML='<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>আজ কোনো Match নেই</div>';
+    return;
+  }
+  div.innerHTML=schedule.map((s,i)=>{
+    const t=parseTime(s.time), diff=t-now;
+    let state="",badge="";
+    if(diff>0&&diff<=600000){state="state-soon";badge='<span class="match-badge badge-soon">শীঘ্রই</span>';}
+    else if(diff<=0&&diff>-7200000){state="state-live";badge='<span class="match-badge badge-live">🔴 Live</span>';}
+    else if(diff<=0){state="state-done";badge='<span class="match-badge badge-done">শেষ</span>';}
+    else{state="state-wait";badge='<span class="match-badge badge-wait">⏳ অপেক্ষা</span>';}
+    const cnt=Object.values(players).filter(p=>p.slot===s.name).length;
+    return `<div class="match-card ${state}">
+      <div class="match-top">
+        <div><div class="match-name">${s.name}</div><div class="match-time"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${s.time}</div></div>
+        ${badge}
+      </div>
+      <div class="match-meta"><div class="match-players"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${cnt} জন registered</div></div>
+    </div>`;
+  }).join("");
+}
+
+// ════════════════════════════════════════════
+// PLAYERS LIST
+// ════════════════════════════════════════════
+function renderPlayerList(){
+  const arr=Object.values(players).sort((a,b)=>a.ts-b.ts);
+  document.getElementById("totalPlayers").innerText=arr.length;
+  document.getElementById("totalMatches").innerText=schedule.length;
+  const div=document.getElementById("playerListDiv");
+  if(!arr.length){div.innerHTML='<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>কেউ এখনো join করেনি</div>';return;}
+  div.innerHTML=arr.map((p,i)=>`
+    <div class="player-card">
+      <div class="p-rank ${i<3?'gold':''}">${i+1}</div>
+      <div class="p-avatar" style="background:${avatarColor(p.name)}">${p.name.charAt(0).toUpperCase()}</div>
+      <div class="p-info"><div class="p-name">${p.name}</div><div class="p-uid">UID: ${p.uid}</div></div>
+      <span class="p-slot-tag">${p.slot}</span>
+    </div>`).join("");
+}
+
+// ════════════════════════════════════════════
+// COPY
+// ════════════════════════════════════════════
+function copyText(t,label){
+  navigator.clipboard?.writeText(t).then(()=>toast(label+" copied! ✓","success")).catch(()=>{});
+}
+
+// ════════════════════════════════════════════
+// ADMIN
+// ════════════════════════════════════════════
+function adminLogin(){
+  const v=document.getElementById("adminPassInput").value;
+  if(v===ADMIN_PASS){
+    lsSet(LS.ADMIN,"ok");
+    document.getElementById("adminLoginSection").style.display="none";
+    document.getElementById("adminDashboard").style.display="block";
+    buildScheduleEditor();
+    renderAdminPlayerList();
+    toast("Admin Login সফল!","success");
+  } else {
+    showErr("adminErrMsg","❌ Password ভুল!");
+    gsap.from("#adminPassInput",{x:-7,duration:.08,repeat:5,yoyo:true});
+  }
+}
+
+function buildScheduleEditor(){
+  const ed=document.getElementById("schedEditor"); ed.innerHTML="";
+  if(!schedule.length) schedule=[{name:"Match 1",time:"18:00",id:"",pass:""}];
+  schedule.forEach((_,i)=>appendSed(i));
+}
+function appendSed(i){
+  const div=document.createElement("div"); div.className="sed"; div.id="sed"+i;
+  div.innerHTML=sedHTML(i,schedule[i]);
+  document.getElementById("schedEditor").appendChild(div);
+}
+function sedHTML(i,s){return `
+  <div class="sed-num">Match ${i+1}</div>
+  <button class="rm-btn" onclick="removeMatch(${i})">✕ মুছুন</button>
+  <div class="g2">
+    <div><label class="form-label">নাম</label><input class="form-input" type="text" value="${s.name||""}" id="sn${i}" oninput="syncS(${i})" placeholder="Match নাম"></div>
+    <div><label class="form-label">সময়</label><input class="form-input" type="time" value="${s.time||"18:00"}" id="st${i}" oninput="syncS(${i})"></div>
+  </div>
+  <div class="g2">
+    <div><label class="form-label">Room ID</label><input class="form-input" type="text" value="${s.id||""}" id="si${i}" oninput="syncS(${i})" placeholder="Room ID"></div>
+    <div><label class="form-label">Password</label><input class="form-input" type="text" value="${s.pass||""}" id="sp${i}" oninput="syncS(${i})" placeholder="Password"></div>
+  </div>`;}
+function syncS(i){schedule[i]={name:document.getElementById("sn"+i).value,time:document.getElementById("st"+i).value,id:document.getElementById("si"+i).value,pass:document.getElementById("sp"+i).value}}
+function addMatchEditor(){schedule.push({name:`Match ${schedule.length+1}`,time:"20:00",id:"",pass:""});appendSed(schedule.length-1)}
+function removeMatch(i){schedule.splice(i,1);buildScheduleEditor()}
+async function saveSchedule(){
+  schedule.forEach((_,i)=>syncS(i));
+  await sharedSet(LS.SCHEDULE,schedule);
+  const fb=document.getElementById("saveFeedback"); fb.innerText="✅ Saved!"; fb.style.display="block";
+  setTimeout(()=>fb.style.display="none",3000);
+  toast("Schedule Save হয়েছে! ✓","success");
+  tick(); renderMyMatchInfo();
+}
+async function clearSchedule(){if(!confirm("সব schedule মুছবেন?"))return;schedule=[];await sharedDel(LS.SCHEDULE);buildScheduleEditor();tick();toast("Schedule মুছা হয়েছে","info")}
+async function clearAllPlayers(){if(!confirm("সব players মুছবেন?"))return;players={};await sharedSet(LS.PLAYERS,{});renderAdminPlayerList();renderPlayerList();toast("Players মুছা হয়েছে","info")}
+
+function renderAdminPlayerList(){
+  const arr=Object.values(players).sort((a,b)=>a.ts-b.ts);
+  const div=document.getElementById("adminPlayerListDiv");
+  if(!div) return;
+  if(!arr.length){div.innerHTML='<div class="empty-state" style="padding:16px 0">কেউ join করেনি</div>';return;}
+  div.innerHTML=arr.map((p,i)=>`
+    <div class="adm-player-row">
+      <div class="p-avatar" style="width:32px;height:32px;font-size:.8rem;background:${avatarColor(p.name)}">${p.name.charAt(0).toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:.85rem">${p.name}</div>
+        <div style="font-size:.67rem;color:var(--text-muted)">UID: ${p.uid} · ${p.slot}</div>
+      </div>
+      <button onclick="adminRemovePlayer('${p.uid}')" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.15);color:#f87171;padding:4px 9px;border-radius:7px;font-size:.68rem;cursor:pointer">✕</button>
+    </div>`).join("");
+}
+async function adminRemovePlayer(uid){delete players[uid];await sharedSet(LS.PLAYERS,players);renderAdminPlayerList();renderPlayerList();toast("Player removed","info")}
+
+// ════════════════════════════════════════════
+// DOWNLOAD / INSTALL
+// ════════════════════════════════════════════
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+function triggerInstall(){
+  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(r=>{if(r.outcome==="accepted")toast("App install হচ্ছে! 🎉","success");deferredInstall=null})}
+  else toast("Browser এর menu থেকে 'Add to Home screen' চাপুন","info");
+}
+function downloadHTML(){
+  const html=document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:"text/html"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="ff-tournament.html";
+  a.click();
+  toast("Download শুরু হয়েছে! 📥","success");
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+async function init(){
+  // Load data
+  const [sc,pl]=await Promise.all([sharedGet(LS.SCHEDULE),sharedGet(LS.PLAYERS)]);
+  schedule = Array.isArray(sc)?sc:[{name:"Match 1",time:"18:00",id:"",pass:""}];
+  players  = (pl&&typeof pl==="object")?pl:{};
+
+  // Check session
+  const session=lsGet(LS.SESSION);
+  if(session&&session.phone){
+    currentUser=session;
+    showMainApp();
+  } else {
+    document.getElementById("authScreen").style.display="block";
+    gsap.from(".auth-card",{y:20,opacity:0,duration:.6,ease:"power2.out"});
+  }
+
+  // Tick + poll
+  tick();
+  setInterval(tick,1000);
+  setInterval(async()=>{
+    const[sc2,pl2]=await Promise.all([sharedGet(LS.SCHEDULE),sharedGet(LS.PLAYERS)]);
+    if(Array.isArray(sc2)) schedule=sc2;
+    if(pl2&&typeof pl2==="object") players=pl2;
+  },8000);
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    if(document.getElementById("formLogin").style.display!=="none") doLogin();
+    else if(document.getElementById("formRegister").style.display!=="none") doRegister();
+    else if(document.getElementById("adminPassInput")===document.activeElement) adminLogin();
+  }
+});
+
+init();
+</script>
+
+
+</body></html>
